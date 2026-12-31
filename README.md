@@ -12,6 +12,8 @@ version: a separate codebase, hosted, and free forever. Use that one if you
 just want to track your portfolio; use this one if you want to run your own
 copy and read or change the code.
 
+![The dashboard with the demo portfolio](docs/screenshot.jpg)
+
 ## Features
 
 - **Portfolios** - create and manage several investment portfolios
