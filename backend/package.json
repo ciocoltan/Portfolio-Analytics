@@ -1,0 +1,27 @@
+{
+    "name": "portfolio-analytics-backend",
+    "version": "2.0.0",
+    "description": "Backend API for Portfolio Analytics",
+    "license": "AGPL-3.0-only",
+    "private": true,
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node server.js"
+    },
+    "dependencies": {
+        "@neondatabase/serverless": "^1.0.2",
+        "bcryptjs": "^3.0.3",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.5",
+        "express": "^4.18.2",
+        "express-rate-limit": "^7.1.5",
+        "helmet": "^7.1.0",
+        "jsonwebtoken": "^9.0.3",
+        "nodemailer": "^8.0.1",
+        "otpauth": "^9.5.0",
+        "pg": "^8.11.3",
+        "qrcode": "^1.5.4",
+        "ws": "^8.19.0"
+    }
+}

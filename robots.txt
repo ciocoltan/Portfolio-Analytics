@@ -1,0 +1,4 @@
+# A self-hosted Portfolio Analytics is a private tracker: nothing here is
+# meant for search engines or crawlers.
+User-agent: *
+Disallow: /

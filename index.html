@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Portfolio Analytics — Track Investments, Dividends &amp; Performance</title>
+    <meta name="description" content="Portfolio Analytics is a full-stack app to track your investment portfolios, dividends, and financial performance. Real-time charts, diversification analysis, and key metrics.">
+    <!-- A self-hosted copy is a private tracker: kept out of search engines. -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Theme & PWA -->
+    <meta name="theme-color" content="#6366f1">
+    <meta name="application-name" content="Portfolio Analytics">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Portfolio Analytics">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- Performance: DNS prefetch & preconnect -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="preload" href="styles.css" as="style">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-mark">
+                    <svg viewBox="0 0 48 48" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logo-grad-auth" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6366f1"/>
+                                <stop offset="50%" stop-color="#a855f7"/>
+                                <stop offset="100%" stop-color="#06b6d4"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#logo-grad-auth)" opacity="0.12"/>
+                        <rect x="2" y="2" width="44" height="44" rx="12" stroke="url(#logo-grad-auth)" stroke-width="1.5" fill="none"/>
+                        <rect x="10" y="28" width="5" height="10" rx="1.5" fill="#6366f1"/>
+                        <rect x="17.5" y="22" width="5" height="16" rx="1.5" fill="#818cf8"/>
+                        <rect x="25" y="16" width="5" height="22" rx="1.5" fill="#a855f7"/>
+                        <rect x="32.5" y="10" width="5" height="28" rx="1.5" fill="#06b6d4"/>
+                        <path d="M10 26 L18 20 L26 14 L35 8" stroke="url(#logo-grad-auth)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="35" cy="8" r="2.5" fill="#06b6d4"/>
+                    </svg>
+                </div>
+                <h1>Portfolio Analytics</h1>
+                <p class="auth-subtitle">Track investments, dividends & performance</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form active">
+                <div class="auth-field">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" placeholder="email@test.com" required autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <label for="login-password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
+                        <button type="button" class="password-toggle" aria-label="Show password">
+                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary auth-btn" id="login-btn">Sign In</button>
+                <p id="login-error" class="auth-error"></p>
+                <div class="auth-links">
+                    <button type="button" class="auth-link" id="show-forgot">Forgot password?</button>
+                    <span class="auth-links-sep"></span>
+                    <button type="button" class="auth-link" id="show-register">Create an account</button>
+                </div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form">
+                <div class="auth-field">
+                    <label for="reg-name">Display Name</label>
+                    <input type="text" id="reg-name" placeholder="Your name" required autocomplete="name" minlength="2">
+                </div>
+                <div class="auth-field">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" placeholder="email@test.com" required autocomplete="email">
+                </div>
+                <div class="auth-field">
+                    <label for="reg-password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="reg-password" placeholder="Min. 6 characters" required autocomplete="new-password" minlength="6">
+                        <button type="button" class="password-toggle" aria-label="Show password">
+                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary auth-btn" id="register-btn">Create Account</button>
+                <p id="register-error" class="auth-error"></p>
+                <div class="auth-links">
+                    <button type="button" class="auth-link" id="show-login-from-reg">Already have an account? Sign in</button>
+                </div>
+            </form>
+
+            <!-- Forgot Password Form (email only) -->
+            <form id="forgot-form" class="auth-form">
+                <p class="auth-form-desc">Enter your email address and we'll send you a link to reset your password.</p>
+                <div class="auth-field">
+                    <label for="forgot-email">Email</label>
+                    <input type="email" id="forgot-email" placeholder="email@test.com" required autocomplete="email">
+                </div>
+                <button type="submit" class="btn btn-primary auth-btn" id="forgot-btn">Send Reset Link</button>
+                <p id="forgot-error" class="auth-error"></p>
+                <p id="forgot-success" class="auth-success"></p>
+                <div class="auth-links">
+                    <button type="button" class="auth-link" id="show-login-from-forgot">Back to Sign In</button>
+                </div>
+            </form>
+
+            <!-- Reset Password Form (shown via email link with token) -->
+            <form id="reset-form" class="auth-form">
+                <p class="auth-form-desc">Enter your new password below.</p>
+                <div class="auth-field">
+                    <label for="reset-password">New Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="reset-password" placeholder="Min. 6 characters" required autocomplete="new-password" minlength="6">
+                        <button type="button" class="password-toggle" aria-label="Show password">
+                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="reset-confirm">Confirm New Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="reset-confirm" placeholder="Repeat new password" required autocomplete="new-password">
+                        <button type="button" class="password-toggle" aria-label="Show password">
+                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary auth-btn" id="reset-btn">Set New Password</button>
+                <p id="reset-error" class="auth-error"></p>
+                <p id="reset-success" class="auth-success"></p>
+                <div class="auth-links">
+                    <button type="button" class="auth-link" id="show-login-from-reset">Back to Sign In</button>
+                </div>
+            </form>
+            <!-- 2FA Verification Form (shown during login when 2FA is enabled) -->
+            <form id="totp-form" class="auth-form">
+                <div class="totp-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                        <rect x="5" y="2" width="14" height="20" rx="2"/>
+                        <line x1="12" y1="18" x2="12" y2="18.01" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <p class="auth-form-desc">Enter the 6-digit code from your authenticator app.</p>
+                <div class="auth-field">
+                    <label for="totp-code">Verification Code</label>
+                    <input type="text" id="totp-code" placeholder="000000" required autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" class="totp-input">
+                </div>
+                <button type="submit" class="btn btn-primary auth-btn" id="totp-btn">Verify</button>
+                <p id="totp-error" class="auth-error"></p>
+                <div class="auth-links">
+                    <button type="button" class="auth-link" id="totp-back-to-login">Back to Sign In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="app-header" style="display:none">
+        <div class="header-container">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#6366f1"/>
+                            <stop offset="50%" stop-color="#a855f7"/>
+                            <stop offset="100%" stop-color="#06b6d4"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#logo-grad)" opacity="0.12"/>
+                    <rect x="2" y="2" width="44" height="44" rx="12" stroke="url(#logo-grad)" stroke-width="1.5" fill="none"/>
+                    <rect x="10" y="28" width="5" height="10" rx="1.5" fill="#6366f1"/>
+                    <rect x="17.5" y="22" width="5" height="16" rx="1.5" fill="#818cf8"/>
+                    <rect x="25" y="16" width="5" height="22" rx="1.5" fill="#a855f7"/>
+                    <rect x="32.5" y="10" width="5" height="28" rx="1.5" fill="#06b6d4"/>
+                    <path d="M10 26 L18 20 L26 14 L35 8" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="35" cy="8" r="2.5" fill="#06b6d4"/>
+                </svg>
+                <span class="logo-text">Portfolio Analytics</span>
+            </div>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <div class="header-actions" id="header-actions">
+                <div class="connection-status" id="connection-status">
+                    <span class="connection-dot" id="connection-dot"></span>
+                    <span id="connection-text">Connected</span>
+                </div>
+                <span id="refresh-timer" class="refresh-timer">Next refresh: 5:00</span>
+                <select id="portfolio-selector" class="portfolio-selector">
+                    <!-- Populated by JavaScript -->
+                </select>
+                <button id="btn-new-portfolio" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    New Portfolio
+                </button>
+                <div class="user-menu" id="user-menu">
+                    <button class="user-menu-btn" id="user-menu-btn">
+                        <span class="user-avatar" id="user-avatar">A</span>
+                        <span class="user-name" id="user-display-name">Admin</span>
+                        <span class="role-badge" id="user-role-badge">admin</span>
+                    </button>
+                    <div class="user-dropdown" id="user-dropdown">
+                        <button class="dropdown-item" id="btn-manage-users">Manage Users</button>
+                        <button class="dropdown-item" id="btn-change-password">Change Password</button>
+                        <button class="dropdown-item" id="btn-2fa-setup">Two-Factor Auth</button>
+                        <hr class="dropdown-divider">
+                        <button class="dropdown-item logout" id="btn-logout">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Portfolio Header -->
+    <div class="portfolio-header" id="app-content" style="display:none">
+        <div class="portfolio-header-container">
+            <div class="portfolio-info">
+                <div class="portfolio-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                </div>
+                <div class="portfolio-details">
+                    <span class="portfolio-author">Your Portfolio</span>
+                    <div class="portfolio-title-row">
+                        <h1 class="portfolio-title" id="portfolio-name">Loading...</h1>
+                        <div class="portfolio-actions" id="portfolio-actions">
+                            <button class="btn-icon" id="btn-edit-portfolio" title="Edit Portfolio">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                            </button>
+                            <button class="btn-icon delete" id="btn-delete-portfolio" title="Delete Portfolio">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6" />
+                                    <path
+                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="portfolio-stats-summary" id="portfolio-stats-summary">
+                <div class="stat-item">
+                    <span class="stat-label">Total Value</span>
+                    <span class="stat-value" id="stat-total-value">$0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Total Gain</span>
+                    <span class="stat-value" id="stat-total-gain">$0.00 (0.00%)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Unrealized G/L</span>
+                    <span class="stat-value" id="stat-unrealized-gain">$0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Realized G/L</span>
+                    <span class="stat-value" id="stat-realized-gain">$0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Dividend Yield</span>
+                    <span class="stat-value" id="stat-dividend-yield">0.00%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab active" data-tab="common">Common</button>
+            <button class="tab" data-tab="diversification">Diversification</button>
+            <button class="tab" data-tab="dividends">Dividends</button>
+            <button class="tab" data-tab="growth">Growth</button>
+            <button class="tab" data-tab="metrics">Metrics</button>
+            <button class="tab" data-tab="transactions">Transactions</button>
+            <button class="tab" data-tab="income">Income</button>
+            <button class="tab" data-tab="cash">Cash</button>
+            <button class="tab" data-tab="invested">Invested</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="app-main" style="display:none">
+        <!-- Common Tab -->
+        <section id="common" class="tab-content active">
+            <!-- Main Stats Cards -->
+            <div class="stats-grid stats-grid-6">
+                <!-- Value Card -->
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <rect x="2" y="7" width="20" height="14" rx="2"/>
+                            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                        </svg>
+                        <span>Value</span>
+                    </div>
+                    <div class="stats-card-value" id="card-portfolio-value">$0.00</div>
+                    <div class="stats-card-sub" id="card-invested">$0.00 invested</div>
+                </div>
+
+                <!-- Total Profit Card -->
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                            <polyline points="16 7 22 7 22 13"/>
+                        </svg>
+                        <span>Total profit</span>
+                    </div>
+                    <div class="stats-card-value">
+                        <span id="card-total-profit" class="positive">+$0.00</span>
+                        <span class="stat-badge positive" id="card-profit-pct">&#9650; 0.0%</span>
+                    </div>
+                    <div class="stats-card-sub" id="card-daily-change">$0.00 &#9660; 0.00% daily</div>
+                </div>
+
+                <!-- IRR Card -->
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <path d="M3 9h18"/>
+                            <path d="M9 21V9"/>
+                        </svg>
+                        <span>IRR</span>
+                    </div>
+                    <div class="stats-card-value" id="card-irr">0.00%</div>
+                    <div class="stats-card-sub" id="card-holdings-irr">0.00% current holdings</div>
+                </div>
+
+                <!-- Unrealized G/L Card -->
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                            <polyline points="16 7 22 7 22 13"/>
+                        </svg>
+                        <span>Unrealized G/L</span>
+                    </div>
+                    <div class="stats-card-value">
+                        <span id="card-unrealized-gain" class="positive">+$0.00</span>
+                        <span class="stat-badge positive" id="card-unrealized-pct">&#9650; 0.0%</span>
+                    </div>
+                    <div class="stats-card-sub">open positions</div>
+                </div>
+
+                <!-- Realized G/L Card -->
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <polyline points="9 11 12 14 22 4"/>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                        </svg>
+                        <span>Realized G/L</span>
+                    </div>
+                    <div class="stats-card-value">
+                        <span id="card-realized-gain" class="positive">+$0.00</span>
+                    </div>
+                    <div class="stats-card-sub">closed positions + dividends</div>
+                </div>
+
+                <!-- Passive Income Card -->
+                <div class="stats-card">
+                    <div class="stats-card-header">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Passive income</span>
+                    </div>
+                    <div class="stats-card-value">
+                        <span id="card-div-yield">0.00%</span>
+                        <span class="stat-badge positive" id="card-div-change">&#9650; 0.0%</span>
+                    </div>
+                    <div class="stats-card-sub"><span id="card-annual-income">$0.00</span> annually</div>
+                </div>
+            </div>
+
+            <!-- Portfolio Breakdown Section -->
+            <div class="portfolio-breakdown">
+                <div class="card breakdown-chart-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Portfolio</h2>
+                    </div>
+                    <div class="chart-container-donut">
+                        <canvas id="portfolio-donut-chart"></canvas>
+                    </div>
+                </div>
+                <div class="card breakdown-table-card">
+                    <div class="card-header">
+                        <div></div>
+                        <button id="btn-clone-portfolio" class="btn btn-accent btn-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                            </svg>
+                            Clone this portfolio
+                        </button>
+                    </div>
+                    <div class="breakdown-scroll-wrapper">
+                        <table class="breakdown-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th class="text-right">Value/Invested</th>
+                                    <th class="text-right">Gain</th>
+                                    <th class="text-right">Allocation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portfolio-breakdown-body">
+                                <tr>
+                                    <td colspan="4" class="empty-state">No data available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Holdings Table -->
+            <div class="card holdings-card">
+                <div class="holdings-header">
+                    <div class="holdings-controls">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="show-sold-toggle">
+                            <span>Show sold</span>
+                        </label>
+                        <div class="search-box">
+                            <input type="text" id="holdings-search" placeholder="Search...">
+                        </div>
+                        <button id="btn-refresh-prices" class="btn-icon" title="Refresh prices">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 4v6h-6" />
+                                <path d="M1 20v-6h6" />
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                            </svg>
+                        </button>
+                        <button id="btn-add-transaction" class="btn-icon primary" title="Add transaction">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="holdings-table-new">
+                        <thead>
+                            <tr>
+                                <th class="col-holding sortable" data-sort="name">Holding <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="shares">Shares <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="costBasis">Cost basis <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="value">Current value <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="dividends">Dividends <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="divYield">Dividend yield <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="divGrowth">Dividend growth (5Y) <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="profit">Total profit <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="realized">Realized G/L <span
+                                        class="sort-icon">↕</span></th>
+                                <th class="text-right sortable" data-sort="irr">IRR <span class="sort-icon">↕</span>
+                                </th>
+                                <th class="text-right sortable" data-sort="share">Share in portfolio <span
+                                        class="sort-icon">↕</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdings-body">
+                            <tr class="empty-row">
+                                <td colspan="11">No holdings yet. Add your first transaction!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="holdings-footer">
+                    <div class="pagination-controls">
+                        <select id="page-size">
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <button id="page-prev" class="btn-page" disabled>‹</button>
+                        <span id="pagination-info">See 1-25 from 0</span>
+                        <button id="page-next" class="btn-page" disabled>›</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yearly Statistics -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📊 Yearly Statistics</h2>
+                </div>
+                <div class="table-container">
+                    <table class="holdings-table">
+                        <thead>
+                            <tr>
+                                <th>Year</th>
+                                <th class="text-right">Invested</th>
+                                <th class="text-right">Sold</th>
+                                <th class="text-right">Net Investment</th>
+                                <th class="text-right">Realized Gain/Loss</th>
+                                <th class="text-right">Dividends</th>
+                                <th class="text-right">Transactions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="yearly-stats-body">
+                            <tr class="empty-row">
+                                <td colspan="7">No yearly data available.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- All Portfolios Overview (visible only in All Portfolios view) -->
+            <div class="card" id="portfolios-overview-card" style="display:none">
+                <div class="card-header">
+                    <h2 class="card-title">All Portfolios</h2>
+                </div>
+                <div class="table-container">
+                    <table class="holdings-table portfolios-overview-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Portfolio Name</th>
+                                <th class="text-right">Symbols</th>
+                                <th class="text-right">Cost Basis</th>
+                                <th class="text-right">Market Value</th>
+                                <th class="text-right">Day Change</th>
+                                <th class="text-right">Unrealized G/L</th>
+                                <th class="text-right">Realized G/L</th>
+                            </tr>
+                        </thead>
+                        <tbody id="portfolios-overview-body">
+                            <tr class="empty-row"><td colspan="8">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diversification Tab -->
+        <section id="diversification" class="tab-content">
+            <!-- All Holdings Section -->
+            <div class="card div-card">
+                <div class="card-header">
+                    <h2 class="card-title">All holdings</h2>
+                </div>
+                <div class="div-section">
+                    <div class="div-chart-container">
+                        <canvas id="all-holdings-chart"></canvas>
+                    </div>
+                    <div class="div-legend" id="all-holdings-legend">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="div-tabs">
+                <button class="div-tab active" data-category="sectors">Sectors</button>
+                <button class="div-tab" data-category="classes">Classes</button>
+                <button class="div-tab" data-category="currencies">Currencies</button>
+                <button class="div-tab" data-category="regions">Regions</button>
+                <button class="div-tab" data-category="countries">Countries</button>
+            </div>
+
+            <!-- Category Content -->
+            <div class="card div-card">
+                <div class="card-header">
+                    <h2 class="card-title" id="category-title">Asset classes</h2>
+                    <div class="div-toggles">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="reveal-funds" checked>
+                            <span>Reveal funds</span>
+                        </label>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-buy-in">
+                            <span>Buy in</span>
+                        </label>
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-holdings-toggle" checked>
+                            <span>Show holdings</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="div-section">
+                    <div class="div-chart-container">
+                        <canvas id="category-chart"></canvas>
+                    </div>
+                    <div class="div-category-legend" id="category-legend">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dividends Tab -->
+        <section id="dividends" class="tab-content">
+            <!-- Top Row: Yield + Dividends Cards + Yield/Payout Chart -->
+            <div class="div-top-row">
+                <!-- Left: Stat Cards -->
+                <div class="div-stat-cards">
+                    <div class="div-stat-card">
+                        <div class="div-stat-header">
+                            <span class="div-stat-icon">✕</span>
+                            <span class="div-stat-label">Yield</span>
+                        </div>
+                        <div class="div-stat-main">
+                            <span class="div-stat-value" id="div-yield-value">2.17%</span>
+                            <span class="div-stat-sub" id="div-yield-before-tax">2.42% before tax</span>
+                        </div>
+                        <span class="div-stat-extra" id="div-yield-on-cost">3.67% yield on cost</span>
+                    </div>
+                    <div class="div-stat-card">
+                        <div class="div-stat-header">
+                            <span class="div-stat-icon green">💵</span>
+                            <span class="div-stat-label">Dividends</span>
+                            <span class="div-stat-badge positive" id="div-growth-badge">▲ 5.3%</span>
+                        </div>
+                        <div class="div-stat-main">
+                            <span class="div-stat-value" id="div-annual-total">$3,757.77</span>
+                            <span class="div-stat-sub">annually</span>
+                        </div>
+                        <span class="div-stat-extra" id="div-monthly-total">$313.15 monthly</span>
+                    </div>
+                </div>
+
+                <!-- Right: Yield/Payout Chart -->
+                <div class="card div-yield-chart-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Yield/Payout</h2>
+                        <div class="div-chart-controls">
+                            <select id="yield-chart-type" class="div-select">
+                                <option value="yield">Yield (%)</option>
+                                <option value="payout">Payout</option>
+                            </select>
+                            <select id="yield-chart-filter" class="div-select">
+                                <option value="holdings">Holdings</option>
+                                <option value="sectors">Sectors</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="div-chart-container-wide">
+                        <canvas id="yield-payout-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passive Income Diversification -->
+            <div class="card div-card">
+                <div class="card-header">
+                    <h2 class="card-title">Passive income diversification</h2>
+                    <div class="div-chart-controls">
+                        <select id="income-div-filter" class="div-select">
+                            <option value="holdings">Holdings</option>
+                            <option value="sectors">Sectors</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="div-section">
+                    <div class="div-chart-container">
+                        <canvas id="income-diversification-chart"></canvas>
+                    </div>
+                    <div class="div-income-legend" id="income-diversification-legend">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Growth + Future Payments -->
+            <div class="div-bottom-row">
+                <!-- Average Annual Growth -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Average annual growth</h2>
+                        <div class="div-chart-controls">
+                            <select id="growth-filter" class="div-select">
+                                <option value="holdings">Holdings</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="div-chart-container-wide">
+                        <canvas id="annual-growth-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Future Payments -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Future payments</h2>
+                    </div>
+                    <div class="div-future-header">
+                        <div class="div-future-stat">
+                            <span class="div-future-label">Next 12m</span>
+                            <span class="div-future-value" id="future-12m">$3,774.99</span>
+                        </div>
+                        <div class="div-future-stat">
+                            <span class="div-future-label">Monthly</span>
+                            <span class="div-future-value cyan" id="future-monthly">$314.58</span>
+                        </div>
+                    </div>
+                    <div class="div-chart-container-wide">
+                        <canvas id="future-payments-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dividends Received Row -->
+            <div class="div-bottom-row">
+                <!-- Dividends Received Monthly -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Dividends received</h2>
+                        <div class="div-chart-controls">
+                            <select id="received-period" class="div-select">
+                                <option value="all">All time</option>
+                                <option value="ytd">Year to date</option>
+                                <option value="12" selected>12 trailing months</option>
+                            </select>
+                            <select id="received-grouping" class="div-select">
+                                <option value="monthly">Monthly</option>
+                                <option value="quarterly">Quarterly</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="div-received-total">
+                        <span class="div-received-label">Total</span>
+                        <span class="div-received-value" id="total-received">$4,057.98</span>
+                    </div>
+                    <div class="div-chart-container-wide">
+                        <canvas id="dividends-received-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Dividends Received by Holdings -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Dividends received</h2>
+                        <div class="div-chart-controls">
+                            <select id="received-by" class="div-select">
+                                <option value="holdings">Holdings</option>
+                                <option value="sectors">Sectors</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="div-chart-container-wide div-chart-tall">
+                        <canvas id="dividends-by-holding-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dividend Growth -->
+            <div class="card div-growth-card">
+                <div class="card-header">
+                    <h2 class="card-title">Dividend growth</h2>
+                    <div class="div-chart-controls">
+                        <select id="growth-period" class="div-select">
+                            <option value="all">All years</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="div-chart-container-growth">
+                    <canvas id="dividend-growth-chart"></canvas>
+                </div>
+                <div class="div-growth-legend">
+                    <span class="div-growth-year" style="--year-color: #f59e0b">● 2024</span>
+                    <span class="div-growth-year" style="--year-color: #06b6d4">● 2025</span>
+                    <span class="div-growth-year" style="--year-color: #8b5cf6">● 2026</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Growth Tab -->
+        <section id="growth" class="tab-content">
+            <!-- Benchmarks Bar -->
+            <div class="benchmarks-bar card">
+                <div class="benchmarks-left">
+                    <span class="benchmarks-label">Benchmarks:</span>
+                    <!-- benchmark chips injected by JS -->
+                    <button class="btn-select-benchmark">Select</button>
+                </div>
+                <a href="#" class="tutorial-link">See tutorial</a>
+            </div>
+
+            <!-- Portfolio Value Chart -->
+            <div class="card growth-card">
+                <div class="card-header">
+                    <div class="header-title-group">
+                        <h2 class="card-title">Portfolio value</h2>
+                        <span class="info-icon">ⓘ</span>
+                    </div>
+                    <button class="btn-icon">⋯</button>
+                </div>
+
+                <div class="comparison-box" style="display:none"></div>
+
+                <div class="chart-controls-row">
+                    <div class="time-filters small">
+                        <button class="time-filter" data-period="7d">7d</button>
+                        <button class="time-filter" data-period="1m">1m</button>
+                        <button class="time-filter" data-period="3m">3m</button>
+                        <button class="time-filter" data-period="6m">6m</button>
+                        <button class="time-filter" data-period="ytd">YTD</button>
+                        <button class="time-filter active" data-period="1y">1y</button>
+                        <button class="time-filter" data-period="5y">5y</button>
+                        <button class="time-filter" data-period="all">all</button>
+                        <button class="btn-calendar">📅</button>
+                    </div>
+                    <div class="chart-stats-display"></div>
+                </div>
+
+                <div class="chart-container-extra-wide">
+                    <canvas id="portfolio-value-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Portfolio Performance Chart -->
+            <div class="card growth-card">
+                <div class="card-header">
+                    <div class="header-title-group">
+                        <h2 class="card-title">Portfolio performance</h2>
+                        <span class="info-icon">ⓘ</span>
+                    </div>
+                    <button class="btn-icon">⋯</button>
+                </div>
+
+                <div class="chart-sub-controls">
+                    <span class="benchmarks-label">Benchmarks:</span>
+                    <div class="benchmark-tag small" id="perf-bm-tag">NASDAQ 100</div>
+                    <button class="btn-text" id="btn-compare-benchmark">Compare</button>
+                </div>
+
+                <div class="chart-controls-row">
+                    <div class="time-filters small">
+                        <button class="time-filter" data-period="7d">7d</button>
+                        <button class="time-filter" data-period="1m">1m</button>
+                        <button class="time-filter" data-period="3m">3m</button>
+                        <button class="time-filter" data-period="6m">6m</button>
+                        <button class="time-filter" data-period="ytd">YTD</button>
+                        <button class="time-filter active" data-period="1y">1y</button>
+                        <button class="time-filter" data-period="5y">5y</button>
+                        <button class="time-filter" data-period="all">all</button>
+                        <button class="btn-calendar">📅</button>
+                    </div>
+                    <div class="chart-stats-display" id="perf-stats-display"></div>
+                </div>
+
+                <div class="chart-container-extra-wide">
+                    <canvas id="portfolio-performance-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Dynamics of Portfolio Returns -->
+            <div class="card growth-card">
+                <div class="card-header">
+                    <div class="header-title-group">
+                        <h2 class="card-title">Dynamics of portfolio returns</h2>
+                        <span class="info-icon">ⓘ</span>
+                    </div>
+                    <button class="btn-icon">⋯</button>
+                </div>
+
+                <div class="period-tabs-row" id="returns-period-tabs">
+                    <button class="period-tab" data-period="all">all</button>
+                    <button class="period-tab active" data-period="12m">12m</button>
+                </div>
+
+                <div class="chart-container-extra-wide" style="height:260px;">
+                    <canvas id="returns-dynamics-chart"></canvas>
+                </div>
+
+                <div class="returns-footer">
+                    <a id="returns-view-details" href="#" class="returns-view-details">View details →</a>
+                    <button id="btn-backfill-history" class="btn btn-secondary btn-sm" title="Fetch historical monthly prices from Yahoo Finance to populate the chart">&#128260; Backfill history</button>
+                </div>
+            </div>
+
+            <!-- Holdings Performance -->
+            <div class="card growth-card">
+                <div class="card-header">
+                    <div class="header-title-group">
+                        <h2 class="card-title">Holdings performance</h2>
+                        <span class="info-icon">ⓘ</span>
+                    </div>
+                    <button class="btn-icon">⋯</button>
+                </div>
+
+                <div class="chart-controls-row">
+                    <div class="time-filters small" id="holdings-perf-filters">
+                        <button class="time-filter" data-period="1d">1d</button>
+                        <button class="time-filter" data-period="7d">7d</button>
+                        <button class="time-filter" data-period="1m">1m</button>
+                        <button class="time-filter" data-period="3m">3m</button>
+                        <button class="time-filter" data-period="6m">6m</button>
+                        <button class="time-filter" data-period="ytd">YTD</button>
+                        <button class="time-filter" data-period="1y">1y</button>
+                        <button class="time-filter" data-period="5y">5y</button>
+                        <button class="time-filter active" data-period="all">all</button>
+                    </div>
+                </div>
+
+                <div id="holdings-perf-chart-wrap" style="padding: var(--spacing-md) var(--spacing-lg);">
+                    <canvas id="holdings-performance-chart"></canvas>
+                </div>
+                <a href="#" class="returns-view-details" id="holdings-view-details">View details &#8594;</a>
+            </div>
+        </section>
+
+        <!-- Metrics Tab -->
+        <section id="metrics" class="tab-content">
+            <div class="stats-grid">
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Total Value</span>
+                        <span class="metric-badge good" id="metric-value-badge">Active</span>
+                    </div>
+                    <span class="metric-value" id="metric-total-value">$0.00</span>
+                    <span class="metric-description">Current market value of all holdings</span>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Total Cost Basis</span>
+                    </div>
+                    <span class="metric-value" id="metric-cost-basis">$0.00</span>
+                    <span class="metric-description">Total amount invested</span>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Unrealized Gain/Loss</span>
+                        <span class="metric-badge" id="metric-gain-badge">-</span>
+                    </div>
+                    <span class="metric-value" id="metric-unrealized-gain">$0.00</span>
+                    <span class="metric-description">Profit or loss if sold today</span>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Return Percentage</span>
+                    </div>
+                    <span class="metric-value" id="metric-return-pct">0.00%</span>
+                    <span class="metric-description">Overall portfolio return</span>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Dividend Yield</span>
+                    </div>
+                    <span class="metric-value" id="metric-div-yield">0.00%</span>
+                    <span class="metric-description">Weighted average dividend yield</span>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Annual Income</span>
+                    </div>
+                    <span class="metric-value" id="metric-annual-income">$0.00</span>
+                    <span class="metric-description">Projected yearly dividend income</span>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Holdings Count</span>
+                    </div>
+                    <span class="metric-value" id="metric-holdings-count">0</span>
+                    <span class="metric-description">Number of unique positions</span>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <span class="metric-label">Monthly Income</span>
+                    </div>
+                    <span class="metric-value" id="metric-monthly-income">$0.00</span>
+                    <span class="metric-description">Average monthly dividend income</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Tab -->
+        <section id="transactions" class="tab-content">
+            <div class="card tx-card">
+                <!-- Toolbar row -->
+                <div class="tx-toolbar">
+                    <div class="tx-toolbar-left">
+                        <select class="tx-filter-select" id="transaction-filter">
+                            <option value="all">All transactions</option>
+                            <option value="buy">Buy</option>
+                            <option value="sell">Sell</option>
+                            <option value="dividend">Dividend</option>
+                        </select>
+                        <div class="tx-search-box">
+                            <input type="text" id="tx-search-input" class="tx-search-input" placeholder="Search...">
+                            <button class="tx-search-btn" id="tx-search-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tx-toolbar-right">
+                        <button id="btn-import-csv" class="btn btn-secondary btn-sm" title="Import CSV">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                            Import CSV
+                        </button>
+                        <button id="btn-export" class="btn btn-secondary btn-sm" title="Export Portfolio">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Export
+                        </button>
+                        <button id="btn-add-transaction-2" class="btn btn-primary btn-sm">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            Add Transaction
+                        </button>
+                    </div>
+                </div>
+                <!-- Table -->
+                <div class="table-container">
+                    <table class="tx-table">
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Holding</th>
+                                <th class="tx-sortable active" data-sort="date" id="tx-sort-date">
+                                    Date
+                                    <svg class="tx-sort-icon" viewBox="0 0 10 14" fill="currentColor" width="10" height="14">
+                                        <path d="M5 0L9 5H1z" opacity="0.3"/>
+                                        <path d="M5 14L1 9H9z" opacity="1"/>
+                                    </svg>
+                                </th>
+                                <th class="text-center">Shares</th>
+                                <th class="text-right">Price</th>
+                                <th class="text-right">Fee</th>
+                                <th class="text-right">Summ</th>
+                                <th class="text-right">Total profit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-body">
+                            <tr class="empty-row">
+                                <td colspan="8">No transactions yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination -->
+                <div class="tx-pagination" id="tx-pagination">
+                    <div class="tx-page-size">
+                        <select id="tx-page-size" class="tx-page-select">
+                            <option value="10">10</option>
+                            <option value="25" selected>25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                    <span class="tx-page-info" id="tx-page-info">See 0 from 0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Income Tab -->
+        <section id="income" class="tab-content">
+            <div class="stats-grid two-cols">
+                <div class="stat-card large">
+                    <div class="stat-card-content">
+                        <span class="stat-card-label">Total Dividends Received</span>
+                        <span class="stat-card-value large" id="income-total-received">$0.00</span>
+                        <span class="stat-card-subtext" id="income-total-count">0 payments</span>
+                    </div>
+                </div>
+                <div class="stat-card large">
+                    <div class="stat-card-content">
+                        <span class="stat-card-label">Projected Annual Income</span>
+                        <span class="stat-card-value large" id="income-projected-annual">$0.00</span>
+                        <span class="stat-card-subtext">Based on current holdings</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Monthly Income</h2>
+                </div>
+                <div class="chart-container-wide">
+                    <canvas id="income-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Income by Stock</h2>
+                </div>
+                <div class="table-container">
+                    <table class="holdings-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Name</th>
+                                <th class="text-right">Shares</th>
+                                <th class="text-right">Div. Yield</th>
+                                <th class="text-right">Annual Income</th>
+                                <th class="text-right">% of Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="income-by-stock-body">
+                            <tr class="empty-row">
+                                <td colspan="6">No holdings yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cash Tab -->
+        <section id="cash" class="tab-content">
+            <div class="stats-grid two-cols">
+                <div class="stat-card large">
+                    <div class="stat-card-content">
+                        <span class="stat-card-label">Cash Balance</span>
+                        <span class="stat-card-value large positive" id="cash-total-balance">$0.00</span>
+                        <span class="stat-card-subtext" id="cash-entry-count">0 entries</span>
+                    </div>
+                </div>
+                <div class="stat-card large">
+                    <div class="stat-card-content">
+                        <span class="stat-card-label">Total Deposited</span>
+                        <span class="stat-card-value large" id="cash-total-deposited">$0.00</span>
+                        <span class="stat-card-subtext" id="cash-total-withdrawn">$0.00 withdrawn</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card tx-card">
+                <div class="tx-toolbar">
+                    <div class="tx-toolbar-left">
+                        <h2 class="card-title" style="margin:0">Cash Transactions</h2>
+                    </div>
+                    <div class="tx-toolbar-right">
+                        <button id="btn-add-cash" class="btn btn-primary btn-sm">+ Add Cash</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="tx-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th class="text-right">Amount</th>
+                                <th>Note</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cash-entries-body">
+                            <tr class="empty-row">
+                                <td colspan="5">No cash entries yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Invested Tab -->
+        <section id="invested" class="tab-content">
+            <div class="stats-grid two-cols">
+                <div class="stat-card large">
+                    <div class="stat-card-content">
+                        <span class="stat-card-label">Total Invested</span>
+                        <span class="stat-card-value large positive" id="invested-total">$0.00</span>
+                        <span class="stat-card-subtext" id="invested-entry-count">0 entries</span>
+                    </div>
+                </div>
+                <div class="stat-card large">
+                    <div class="stat-card-content">
+                        <span class="stat-card-label">Last Entry</span>
+                        <span class="stat-card-value large" id="invested-last-date">—</span>
+                        <span class="stat-card-subtext" id="invested-last-amount"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card tx-card">
+                <div class="tx-toolbar">
+                    <div class="tx-toolbar-left">
+                        <h2 class="card-title" style="margin:0">Investment Entries</h2>
+                    </div>
+                    <div class="tx-toolbar-right">
+                        <button id="btn-add-invested" class="btn btn-primary btn-sm">+ Add Invested</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="tx-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Portfolio</th>
+                                <th class="text-right">Amount</th>
+                                <th>Note</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invested-entries-body">
+                            <tr class="empty-row">
+                                <td colspan="5">No investment entries yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <span>© 2026 Portfolio Analytics. All rights reserved.</span>
+            </div>
+            <div class="footer-right">
+                <a href="#" class="footer-link">Privacy Policy</a>
+                <a href="#" class="footer-link">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <!-- Portfolio Modal -->
+    <div id="modal-portfolio" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-portfolio-title">Create New Portfolio</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <form id="form-portfolio" class="modal-body">
+                <input type="hidden" id="portfolio-edit-id" value="">
+                <div class="form-group">
+                    <label for="portfolio-name-input">Portfolio Name</label>
+                    <input type="text" id="portfolio-name-input" class="form-input" placeholder="My Portfolio" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-portfolio">Create Portfolio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="modal-transaction" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-transaction-title">Add Transaction</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <form id="form-transaction" class="modal-body">
+                <input type="hidden" id="tx-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-type">Type</label>
+                        <select id="tx-type" class="form-input" required>
+                            <option value="buy">Buy</option>
+                            <option value="sell">Sell</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-date">Date</label>
+                        <input type="date" id="tx-date" class="form-input" required>
+                    </div>
+                </div>
+                <div class="form-row" id="tx-portfolio-row" style="display:none;">
+                    <div class="form-group">
+                        <label for="tx-portfolio">Move to Portfolio</label>
+                        <select id="tx-portfolio" class="form-input"></select>
+                    </div>
+                    <div class="form-group"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group symbol-search-group">
+                        <label for="tx-symbol">Symbol</label>
+                        <input type="text" id="tx-symbol" class="form-input" placeholder="Search AAPL, MSFT..."
+                            autocomplete="off" required>
+                        <div id="symbol-dropdown" class="symbol-dropdown"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-name">Company Name</label>
+                        <input type="text" id="tx-name" class="form-input" placeholder="Auto-filled" readonly>
+                    </div>
+                </div>
+                <div class="form-row" id="shares-row">
+                    <div class="form-group">
+                        <label for="tx-shares">Shares</label>
+                        <input type="number" id="tx-shares" class="form-input" placeholder="10" step="0.0001" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-price" id="tx-price-label">Price per Share</label>
+                        <input type="number" id="tx-price" class="form-input" placeholder="150.0000" step="0.0001"
+                            min="0" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-current-price">Current Price <span class="label-hint">(Live)</span></label>
+                        <input type="number" id="tx-current-price" class="form-input" placeholder="Auto-fetched"
+                            step="0.0001" min="0" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-commission">Commission / Fees</label>
+                        <input type="number" id="tx-commission" class="form-input" placeholder="0.00" step="0.0001"
+                            min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-dividend-yield">Dividend Yield (%)</label>
+                        <input type="number" id="tx-dividend-yield" class="form-input" placeholder="0.50" step="0.0001"
+                            min="0">
+                    </div>
+                    <div class="form-group" id="tx-total-group">
+                        <label>Total Amount</label>
+                        <div class="form-value" id="tx-total">$0.00</div>
+                    </div>
+                </div>
+                <input type="hidden" id="tx-currency" value="USD">
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="btn-delete-tx" style="display:none; margin-right:auto;">Delete</button>
+                    <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit-tx">Add Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update Price Modal -->
+    <div id="modal-update-price" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Update Price - <span id="update-price-symbol">AAPL</span></h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <form id="form-update-price" class="modal-body">
+                <input type="hidden" id="update-symbol">
+                <div class="form-group">
+                    <label for="update-current-price">Current Price</label>
+                    <input type="number" id="update-current-price" class="form-input" placeholder="175.00" step="0.01"
+                        min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="update-dividend-yield">Dividend Yield (%)</label>
+                    <input type="number" id="update-dividend-yield" class="form-input" placeholder="0.50" step="0.01"
+                        min="0">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Price</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="modal-confirm" class="modal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h2 class="modal-title">Confirm Delete</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">Are you sure you want to delete this item?</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                    <button type="button" class="btn btn-danger" id="btn-confirm-delete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CSV Import Modal -->
+    <div id="modal-csv-import" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2 class="modal-title">Import Transactions from CSV</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="csv-import-info">
+                    <p>Upload a CSV file with the following columns:</p>
+                    <code class="csv-format">type, symbol, name, shares, price, commission, date</code>
+                    <p class="csv-hint">Type must be: buy, sell, or dividend. Date format: YYYY-MM-DD</p>
+                </div>
+                <div class="form-group">
+                    <label for="csv-file-input" class="csv-upload-area" id="csv-upload-area">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="40" height="40">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>Click to select CSV file or drag and drop</span>
+                        <span class="csv-file-name" id="csv-file-name"></span>
+                        <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                    </label>
+                </div>
+                <div id="csv-preview" class="csv-preview" style="display: none;">
+                    <h3>Preview</h3>
+                    <div class="table-container">
+                        <table class="holdings-table" id="csv-preview-table">
+                            <thead id="csv-preview-head"></thead>
+                            <tbody id="csv-preview-body"></tbody>
+                        </table>
+                    </div>
+                    <p class="csv-row-count" id="csv-row-count"></p>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btn-confirm-import" disabled>Import Transactions</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Returns Details Modal -->
+    <div id="modal-returns-details" class="modal">
+        <div class="modal-content modal-returns-xl">
+            <div class="modal-header">
+                <div class="header-title-group">
+                    <h2 class="modal-title">Dynamics of portfolio returns</h2>
+                    <span class="info-icon">ⓘ</span>
+                </div>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="returns-modal-toolbar">
+                    <div class="period-tabs-row" id="returns-modal-period-tabs"></div>
+                    <button class="btn btn-secondary btn-sm" id="returns-export-csv">&#128196; Export to CSV</button>
+                </div>
+                <div class="table-container">
+                    <table class="holdings-table returns-details-table">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th class="text-right">Total profit</th>
+                                <th class="text-right">Capital gain</th>
+                                <th class="text-right">Dividends received</th>
+                                <th class="text-right">Taxes</th>
+                                <th class="text-right">Fees paid</th>
+                                <th class="text-right">Cash in</th>
+                            </tr>
+                        </thead>
+                        <tbody id="returns-details-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Holdings Performance Details Modal -->
+    <div id="modal-holdings-details" class="modal">
+        <div class="modal-content modal-holdings-xl">
+            <div class="modal-header">
+                <div class="header-title-group">
+                    <h2 class="modal-title">Holdings performance</h2>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <button class="btn btn-secondary btn-sm" id="holdings-export-csv">&#128196; Export to CSV</button>
+                    <button class="modal-close" data-close-modal="modal-holdings-details">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="returns-modal-toolbar">
+                    <div class="period-tabs-row" id="holdings-modal-period-tabs">
+                        <button class="period-tab active" data-period="1d">1d</button>
+                        <button class="period-tab" data-period="7d">7d</button>
+                        <button class="period-tab" data-period="1m">1m</button>
+                        <button class="period-tab" data-period="3m">3m</button>
+                        <button class="period-tab" data-period="6m">6m</button>
+                        <button class="period-tab" data-period="ytd">YTD</button>
+                        <button class="period-tab" data-period="1y">1y</button>
+                        <button class="period-tab" data-period="5y">5y</button>
+                        <button class="period-tab" data-period="all">all</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="holdings-table returns-details-table holdings-details-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th class="text-right">Total profit</th>
+                                <th class="text-right">Capital gain</th>
+                                <th class="text-right">Dividends received</th>
+                                <th class="text-right">Taxes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdings-details-body">
+                            <tr><td colspan="5" class="loading-text" style="text-align:center;padding:24px">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Modal -->
+    <div id="users-modal" class="modal">
+        <div class="modal-content" style="max-width:700px">
+            <div class="modal-header">
+                <h2>User Management</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="users-toolbar">
+                    <span class="users-count" id="users-count">0 users</span>
+                    <button class="btn btn-primary btn-sm" id="btn-add-user">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add User
+                    </button>
+                </div>
+                <div id="add-user-form" class="add-user-form" style="display:none">
+                    <div class="form-row">
+                        <div class="form-group"><label>Email</label><input type="email" id="new-user-email" class="form-input" placeholder="user@example.com"></div>
+                        <div class="form-group"><label>Display Name</label><input type="text" id="new-user-name" class="form-input" placeholder="John Doe"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Password</label><input type="password" id="new-user-password" class="form-input" placeholder="Min. 6 characters"></div>
+                        <div class="form-group"><label>Role</label>
+                            <select id="new-user-role" class="form-input">
+                                <option value="user">User</option>
+                                <option value="admin">Admin</option>
+                                <option value="super_admin">Super Admin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('add-user-form').style.display='none'">Cancel</button>
+                        <button class="btn btn-primary btn-sm" id="btn-save-user">Create User</button>
+                    </div>
+                    <p id="add-user-error" class="auth-error"></p>
+                </div>
+                <div class="users-list" id="users-list">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content" style="max-width:400px">
+            <div class="modal-header">
+                <h2>Change Password</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label>Current Password</label><input type="password" id="current-password" class="form-input"></div>
+                <div class="form-group"><label>New Password</label><input type="password" id="new-password" class="form-input"></div>
+                <div class="form-group"><label>Confirm Password</label><input type="password" id="confirm-password" class="form-input"></div>
+                <p id="password-error" class="auth-error"></p>
+                <div class="form-actions">
+                    <button class="btn btn-primary" id="btn-save-password">Update Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2FA Setup Modal -->
+    <div id="modal-2fa" class="modal">
+        <div class="modal-content" style="max-width:420px">
+            <div class="modal-header">
+                <h2>Two-Factor Authentication</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- State: 2FA not enabled — show setup -->
+                <div id="tfa-setup-view">
+                    <p class="tfa-desc">Scan the QR code with your authenticator app (Google Authenticator, Authy, etc.), then enter the 6-digit code to verify.</p>
+                    <div class="tfa-qr-wrap">
+                        <img id="tfa-qr-img" src="" alt="QR Code" class="tfa-qr-img">
+                    </div>
+                    <div class="tfa-secret-row">
+                        <span class="tfa-secret-label">Manual key:</span>
+                        <code class="tfa-secret-code" id="tfa-secret-code"></code>
+                    </div>
+                    <div class="form-group">
+                        <label for="tfa-verify-code">Verification Code</label>
+                        <input type="text" id="tfa-verify-code" class="form-input totp-input" placeholder="000000" inputmode="numeric" maxlength="6" pattern="[0-9]{6}">
+                    </div>
+                    <p id="tfa-setup-error" class="auth-error"></p>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="btn-tfa-enable">Verify & Enable</button>
+                    </div>
+                </div>
+                <!-- State: 2FA enabled — show disable option -->
+                <div id="tfa-enabled-view" style="display:none">
+                    <div class="tfa-status-card active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <div>
+                            <strong>2FA is active</strong>
+                            <p>Your account is protected with two-factor authentication.</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="tfa-disable-code">Enter code to disable</label>
+                        <input type="text" id="tfa-disable-code" class="form-input totp-input" placeholder="000000" inputmode="numeric" maxlength="6" pattern="[0-9]{6}">
+                    </div>
+                    <p id="tfa-disable-error" class="auth-error"></p>
+                    <div class="form-actions">
+                        <button class="btn btn-danger" id="btn-tfa-disable">Disable 2FA</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cash Entry Modal -->
+    <div id="modal-cash" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Cash Entry</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <form id="form-cash" class="modal-body">
+                <div class="form-group">
+                    <label for="cash-type-input">Type</label>
+                    <select id="cash-type-input" class="form-input">
+                        <option value="deposit">Deposit</option>
+                        <option value="withdrawal">Withdrawal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cash-date-input">Date</label>
+                    <input type="date" id="cash-date-input" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="cash-amount-input">Amount</label>
+                    <input type="number" id="cash-amount-input" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="cash-note-input">Note <span style="opacity:0.5">(optional)</span></label>
+                    <input type="text" id="cash-note-input" class="form-input" placeholder="e.g. Initial deposit">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Invested Entry Modal -->
+    <div id="modal-invested" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Investment Entry</h2>
+                <button class="modal-close" data-close-modal>&times;</button>
+            </div>
+            <form id="form-invested" class="modal-body">
+                <div class="form-group">
+                    <label for="invested-portfolio-input">Portfolio <span style="opacity:0.5">(optional)</span></label>
+                    <select id="invested-portfolio-input" class="form-input">
+                        <option value="">All Portfolios</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="invested-date-input">Date</label>
+                    <input type="date" id="invested-date-input" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label for="invested-amount-input">Amount</label>
+                    <input type="number" id="invested-amount-input" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="invested-note-input">Note <span style="opacity:0.5">(optional)</span></label>
+                    <input type="text" id="invested-note-input" class="form-input" placeholder="e.g. Monthly investment">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
